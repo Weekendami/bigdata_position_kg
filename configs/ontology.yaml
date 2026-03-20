@@ -1,0 +1,49 @@
+version: v0.1
+
+entities:
+  JobPosting:
+    properties:
+      - id
+      - title
+      - job_description
+
+  Salary:
+    properties:
+      - raw
+
+  ExperienceRequirement:
+    properties:
+      - value
+
+  DegreeRequirement:
+    properties:
+      - value
+
+  Skill:
+    properties:
+      - name
+
+  Major:
+    properties:
+      - name
+
+relations:
+  - type: HAS_SALARY
+    from: JobPosting
+    to: Salary
+
+  - type: HAS_EXPERIENCE
+    from: JobPosting
+    to: ExperienceRequirement
+
+  - type: HAS_DEGREE
+    from: JobPosting
+    to: DegreeRequirement
+
+  - type: REQUIRES_SKILL
+    from: JobPosting
+    to: Skill
+
+  - type: REQUIRES_MAJOR
+    from: JobPosting
+    to: Major

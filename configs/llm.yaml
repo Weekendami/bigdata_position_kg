@@ -1,0 +1,13 @@
+﻿active_model: Qwen3-VL-8B
+
+models:
+  Qwen3-VL-8B:
+    base_url: "http://192.168.102.104:11451/v1"
+    api_key: "EMPTY"
+    model_name: "test"
+    support_extra_body: true
+    is_vlm: true
+    must_upload_image: false
+    need_cert: false
+    para_limit: 100
+    support_logprobs: true

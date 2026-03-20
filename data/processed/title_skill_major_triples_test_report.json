@@ -1,0 +1,9 @@
+{
+  "input": "data\\processed\\raw_data_sample_extracted.jsonl",
+  "output": "data\\processed\\title_skill_major_triples_test.jsonl",
+  "total_input_rows": 300,
+  "invalid_rows": 0,
+  "triples_total": 3806,
+  "triples_requires_skill": 3242,
+  "triples_requires_major": 564
+}
