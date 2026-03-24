@@ -1,4 +1,5 @@
 ﻿import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,9 @@ def normalize(value: str) -> str:
 def make_id(record: dict, key_fields: list[str]) -> str:
     parts = [normalize(str(record.get(k, ""))) for k in key_fields]
     base = "|".join(parts)
-    return hashlib.sha1(base.encode("utf-8")).hexdigest()
+    # 使用 SHA256 前 12 字节(96位)，Base64 编码生成 16 字符短 ID
+    hash_bytes = hashlib.sha256(base.encode("utf-8")).digest()[:12]
+    return base64.urlsafe_b64encode(hash_bytes).decode("ascii").rstrip("=")
 
 
 def parse_args() -> argparse.Namespace:

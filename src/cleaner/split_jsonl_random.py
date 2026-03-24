@@ -11,26 +11,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path("data/processed/raw_data_cleaned.jsonl"),
+        default=Path("data/processed/data_cleaned_with_id.jsonl"),
         help="Input JSONL path",
     )
     parser.add_argument(
         "--output-a",
         type=Path,
-        default=Path("data/processed/raw_data_cleaned_part_a_360.jsonl"),
+        default=Path("data/annotations/data_annotations.jsonl"),
         help="Output JSONL path for sampled part A",
     )
     parser.add_argument(
         "--output-b",
         type=Path,
-        default=Path("data/processed/raw_data_cleaned_part_b_rest.jsonl"),
+        default=Path("data/processed/data_visualize.jsonl"),
         help="Output JSONL path for remaining part B",
     )
     parser.add_argument(
         "--n",
         type=int,
-        default=360,
-        help="Number of rows in part A (default: 360)",
+        default=300,
+        help="Number of rows in part A (default: 200)",
     )
     parser.add_argument(
         "--seed",

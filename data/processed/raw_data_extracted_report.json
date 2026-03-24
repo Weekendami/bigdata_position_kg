@@ -1,0 +1,11 @@
+{
+  "input": "data\\annotations\\dev.jsonl",
+  "output": "data\\annotations\\dev_test.jsonl",
+  "llm_config": "configs\\llm.yaml",
+  "active_model": "Qwen3-VL-8B",
+  "model_name": "test",
+  "total_rows": 30,
+  "success_rows": 30,
+  "failed_rows": 0,
+  "invalid_input_rows": 0
+}

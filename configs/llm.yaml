@@ -1,4 +1,4 @@
-﻿active_model: Qwen3-VL-8B
+﻿active_model: qwen3-30b-a3b
 
 models:
   Qwen3-VL-8B:
@@ -11,3 +11,26 @@ models:
     need_cert: false
     para_limit: 100
     support_logprobs: true
+  
+  Qwen3-VL-8B:
+    base_url: "http://192.168.102.104:11451/v1"
+    api_key: "EMPTY"
+    model_name: "entity_extract_train"
+    support_extra_body: true
+    is_vlm: true
+    must_upload_image: false
+    need_cert: false
+    para_limit: 100
+    support_logprobs: true
+
+
+  qwen3-30b-a3b:
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key: "sk-rjdwpjcrmbbpvvlbluaninklkxlkegxxqtnkrvprgukirwzi"
+    model_name: "Qwen/Qwen3-30B-A3B"
+    support_extra_body: False
+    is_vlm: False
+    is_slm: False
+    need_cert: False
+    is_thinking_model: True
+    support_tools: True

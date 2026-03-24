@@ -210,19 +210,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--input",
         type=Path,
-        default=Path("data/processed/raw_data_merged_dedup.csv"),
+        default=Path("data/processed/data_merged_dedup.csv"),
         help="Input CSV path",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("data/processed/raw_data_cleaned.jsonl"),
+        default=Path("data/processed/data_cleaned.jsonl"),
         help="Output JSONL path",
     )
     parser.add_argument(
         "--report",
         type=Path,
-        default=Path("data/processed/raw_data_cleaning_report.json"),
+        default=Path("data/processed/data_cleaning_report.json"),
         help="Cleaning report JSON path",
     )
     parser.add_argument(
@@ -234,7 +234,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--title-blacklist",
         nargs="+",
-        default=["实习", "老师","数学","助教","销售","客服","HR","审核"],
+        default=["实习","老师","数学","教师","助教","销售","客服","HR","审核","电气","风电","光伏","电工","弱电","暖通","楼栋","船舶","消防","文员"],
         help="Blacklist keywords for title filtering",
     )
     parser.add_argument(

@@ -48,8 +48,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("data/processed/raw_data_merged_dedup.csv"),
-        help="Output merged CSV path (default: data/processed/raw_data_merged_dedup.csv)",
+        default=Path("data/processed/data_merged_dedup.csv"),
+        help="Output merged CSV path (default: data/processed/data_merged_dedup.csv)",
     )
     parser.add_argument(
         "--encoding",
