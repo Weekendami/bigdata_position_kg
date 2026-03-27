@@ -1,36 +1,20 @@
 import argparse
+import copy
 import json
-import re
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+import yaml
 
-def parse_active_model_block(yaml_text: str) -> dict:
-    m_active = re.search(r"active_model\s*:\s*(\S+)", yaml_text)
-    if not m_active:
-        raise ValueError("active_model not found in llm config")
-    active = m_active.group(1)
 
-    pattern = rf"{re.escape(active)}:\n((?:\s{{4,}}.*\n)+)"
-    m_block = re.search(pattern, yaml_text)
-    if not m_block:
-        raise ValueError(f"model block not found for active_model={active}")
-    block = m_block.group(1)
+def default_lcode_utils_config_path() -> Path:
+    try:
+        import lcode_utils
 
-    def pick(name: str, default: str = "") -> str:
-        m = re.search(rf'{name}\s*:\s*"([^"]*)"', block)
-        if m:
-            return m.group(1)
-        m = re.search(rf"{name}\s*:\s*(\S+)", block)
-        return m.group(1) if m else default
-
-    return {
-        "active_model": active,
-        "base_url": pick("base_url").rstrip("/"),
-        "api_key": pick("api_key", "EMPTY"),
-        "model_name": pick("model_name"),
-    }
+        return Path(lcode_utils.__file__).resolve().parent / "config.yaml"
+    except Exception:
+        return Path(".venv/Lib/site-packages/lcode_utils/config.yaml")
 
 
 def parse_args() -> argparse.Namespace:
@@ -40,9 +24,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--llm-config",
         type=Path,
-        default=Path("configs/llm.yaml"),
-        help="Optional YAML config with active_model block.",
+        default=default_lcode_utils_config_path(),
+        help="YAML config in llm_config format.",
     )
+    parser.add_argument("--model-key", type=str, default="", help="Model key under llm_config.")
     parser.add_argument(
         "--base-url",
         type=str,
@@ -54,7 +39,13 @@ def parse_args() -> argparse.Namespace:
         "--model",
         type=str,
         default="",
-        help="Model name to check. If empty, use model_name from llm config.",
+        help="Model name to check. If empty, use model_name from selected llm config block.",
+    )
+    parser.add_argument(
+        "--finetuned-model",
+        type=str,
+        default="",
+        help="Finetuned model name for lcode_utils-style request routing.",
     )
     parser.add_argument(
         "--api-key-header",
@@ -101,16 +92,47 @@ def append_api_version(url: str, api_version: str) -> str:
     return f"{url}{joiner}api-version={api_version}"
 
 
+def _to_llm_map(raw_cfg: dict) -> dict:
+    if isinstance(raw_cfg.get("llm_config"), dict) and raw_cfg["llm_config"]:
+        return copy.deepcopy(raw_cfg["llm_config"])
+    if isinstance(raw_cfg.get("models"), dict) and raw_cfg["models"]:
+        return copy.deepcopy(raw_cfg["models"])
+    return {}
+
+
+def _pick_model_key(raw_cfg: dict, llm_map: dict, model_key_arg: str) -> str:
+    if model_key_arg:
+        return model_key_arg
+    active_model = str(raw_cfg.get("active_model", "")).strip()
+    if active_model:
+        return active_model
+    return next(iter(llm_map.keys()), "")
+
+
 def resolve_llm(args: argparse.Namespace) -> dict:
     llm_cfg = {
-        "active_model": "cli",
+        "model_key": "cli",
         "base_url": "",
         "api_key": "",
         "model_name": "",
     }
 
     if args.llm_config and args.llm_config.exists():
-        llm_cfg = parse_active_model_block(args.llm_config.read_text(encoding="utf-8"))
+        raw_cfg = yaml.safe_load(args.llm_config.read_text(encoding="utf-8")) or {}
+        llm_map = _to_llm_map(raw_cfg)
+        if llm_map:
+            key = _pick_model_key(raw_cfg, llm_map, args.model_key)
+            if key not in llm_map:
+                raise ValueError(f"model key not found in llm config: {key}")
+            picked = llm_map[key]
+            llm_cfg.update(
+                {
+                    "model_key": key,
+                    "base_url": str(picked.get("base_url", "")).rstrip("/"),
+                    "api_key": str(picked.get("api_key", "")),
+                    "model_name": str(picked.get("model_name", "")),
+                }
+            )
 
     if args.base_url:
         llm_cfg["base_url"] = args.base_url.rstrip("/")
@@ -169,8 +191,15 @@ def check_by_chat_completion(
     api_version: str,
     timeout: int,
     model: str,
+    finetuned_model: str = "",
 ) -> tuple[bool | None, str]:
-    url = append_api_version(f"{base_url.rstrip('/')}/chat/completions", api_version)
+    base = base_url.rstrip("/")
+    # Keep behavior aligned with lcode_utils:
+    # when finetuned model + api_version is used, route through "{base_url}-{finetuned}/chat/completions?api-version=..."
+    if finetuned_model and api_version:
+        url = append_api_version(f"{base}-{finetuned_model}/chat/completions", api_version)
+    else:
+        url = append_api_version(f"{base}/chat/completions", api_version)
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": "hi"}],
@@ -200,22 +229,52 @@ def main() -> int:
         return 1
 
     headers = build_auth_headers(cfg["api_key"], args.api_key_header, args.no_bearer)
-    model = cfg["model_name"]
+    finetuned_model = (args.finetuned_model or "").strip()
+    model = finetuned_model or cfg["model_name"]
     base_url = cfg["base_url"]
 
-    exists, detail = check_by_models_endpoint(base_url, headers, args.api_version, args.timeout, model)
-    method = "models_endpoint"
+    # For finetuned + api_version, prefer chat route first because actual request URL differs from /models endpoint.
+    if finetuned_model and args.api_version:
+        exists, detail = check_by_chat_completion(
+            base_url, headers, args.api_version, args.timeout, model, finetuned_model=finetuned_model
+        )
+        method = "chat_completion_finetuned_route"
+        if exists is None:
+            exists2, detail2 = check_by_models_endpoint(base_url, headers, args.api_version, args.timeout, model)
+            if detail:
+                detail = f"{detail}; {detail2}"
+            else:
+                detail = detail2
+            if exists is None:
+                exists = exists2
+    else:
+        exists, detail = check_by_models_endpoint(base_url, headers, args.api_version, args.timeout, model)
+        method = "models_endpoint"
+        if exists is None:
+            exists, detail2 = check_by_chat_completion(
+                base_url, headers, args.api_version, args.timeout, model, finetuned_model=finetuned_model
+            )
+            method = "chat_completion_fallback"
+            if detail:
+                detail = f"{detail}; {detail2}"
+            else:
+                detail = detail2
 
-    if exists is None:
-        exists, detail2 = check_by_chat_completion(base_url, headers, args.api_version, args.timeout, model)
-        method = "chat_completion_fallback"
-        if detail:
-            detail = f"{detail}; {detail2}"
-        else:
-            detail = detail2
+        # Some gateways may hide model ids in /models but still accept them in /chat/completions.
+        # For finetuned checks, do an extra probe even when /models says false.
+        elif finetuned_model and exists is False:
+            exists2, detail2 = check_by_chat_completion(
+                base_url, headers, args.api_version, args.timeout, model, finetuned_model=finetuned_model
+            )
+            method = "models_then_chat_probe"
+            detail = f"{detail}; {detail2}" if detail else detail2
+            if exists2 is True:
+                exists = True
 
     print(f"[INFO] base_url={base_url}")
+    print(f"[INFO] model_key={cfg.get('model_key', '')}")
     print(f"[INFO] model={model}")
+    print(f"[INFO] finetuned_model={finetuned_model}")
     print(f"[INFO] method={method}")
     if exists is True:
         print("[RESULT] exists=true")

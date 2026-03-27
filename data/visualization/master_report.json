@@ -1,0 +1,13 @@
+{
+  "input": "data\\processed\\data_visualize.jsonl",
+  "output": "data\\annotations\\deepseek_3000.jsonl",
+  "llm_config": "D:\\project\\bigdata_position_kg\\.venv\\Lib\\site-packages\\lcode_utils\\config.yaml",
+  "model_key": "deepseek3.2",
+  "base_url": "https://api.siliconflow.cn/v1",
+  "model_name": "Pro/deepseek-ai/DeepSeek-V3.2",
+  "finetuned_model": "",
+  "total_rows": 3090,
+  "success_rows": 3090,
+  "failed_rows": 0,
+  "invalid_input_rows": 0
+}

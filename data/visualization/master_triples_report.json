@@ -1,0 +1,18 @@
+{
+  "input": "data\\annotations\\deepseek_3000.jsonl",
+  "output": "data\\processed\\full_ontology_triples.jsonl",
+  "rows_total": 3090,
+  "rows_invalid_json": 0,
+  "rows_empty_title": 0,
+  "rows_missing_job_id": 0,
+  "rows_empty_skill_major": 297,
+  "rows_kept": 2793,
+  "triples_total": 32343,
+  "relations": {
+    "HAS_SALARY": 2793,
+    "HAS_EXPERIENCE": 2793,
+    "HAS_DEGREE": 2793,
+    "REQUIRES_SKILL": 18596,
+    "REQUIRES_MAJOR": 5368
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "gold": "data\\annotations\\test_label.jsonl",
+  "pred": "data\\annotations\\qwen_4B_finetuned_v2_pred.jsonl",
+  "aligned_pairs": 100,
+  "missing_pred": 0,
+  "id_key": "job_id",
+  "align_by_index": false,
+  "skill": {
+    "tp": 601,
+    "fp": 213,
+    "fn": 99,
+    "precision": 0.7383292383292384,
+    "recall": 0.8585714285714285,
+    "f1": 0.7939233817701454
+  },
+  "major": {
+    "tp": 159,
+    "fp": 2,
+    "fn": 1,
+    "precision": 0.9875776397515528,
+    "recall": 0.99375,
+    "f1": 0.9906542056074766
+  },
+  "overall_micro": {
+    "tp": 760,
+    "fp": 215,
+    "fn": 100,
+    "precision": 0.7794871794871795,
+    "recall": 0.8837209302325582,
+    "f1": 0.8283378746594006
+  },
+  "sample_em": 0.4
+}

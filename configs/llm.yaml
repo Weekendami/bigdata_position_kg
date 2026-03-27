@@ -1,7 +1,29 @@
-﻿active_model: qwen3-30b-a3b
+﻿active_model: deepseek3.2
 
-models:
-  Qwen3-VL-8B:
+llm_config:
+  qwen3-vl-4b-test:
+    base_url: "http://192.168.102.104:11450/v1"
+    api_key: "EMPTY"
+    model_name: "test"
+    support_extra_body: true
+    is_vlm: true
+    must_upload_image: false
+    need_cert: false
+    para_limit: 100
+    support_logprobs: true
+
+  qwen3-vl-4b-entity-extract:
+    base_url: "http://192.168.102.104:11450/v1"
+    api_key: "EMPTY"
+    model_name: "entity_extract_train"
+    support_extra_body: true
+    is_vlm: true
+    must_upload_image: false
+    need_cert: false
+    para_limit: 100
+    support_logprobs: true
+
+  qwen3-vl-8b-test:
     base_url: "http://192.168.102.104:11451/v1"
     api_key: "EMPTY"
     model_name: "test"
@@ -11,8 +33,8 @@ models:
     need_cert: false
     para_limit: 100
     support_logprobs: true
-  
-  Qwen3-VL-8B:
+
+  qwen3-vl-8b-entity-extract:
     base_url: "http://192.168.102.104:11451/v1"
     api_key: "EMPTY"
     model_name: "entity_extract_train"
@@ -23,14 +45,31 @@ models:
     para_limit: 100
     support_logprobs: true
 
-
   qwen3-30b-a3b:
     base_url: "https://api.siliconflow.cn/v1"
     api_key: "sk-rjdwpjcrmbbpvvlbluaninklkxlkegxxqtnkrvprgukirwzi"
     model_name: "Qwen/Qwen3-30B-A3B"
-    support_extra_body: False
-    is_vlm: False
-    is_slm: False
-    need_cert: False
-    is_thinking_model: True
-    support_tools: True
+    support_extra_body: false
+    is_vlm: false
+    is_slm: false
+    need_cert: false
+    is_thinking_model: true
+    support_tools: true
+
+  deepseek3.2:
+    base_url: "https://api.siliconflow.cn/v1"
+    api_key: "sk-rjdwpjcrmbbpvvlbluaninklkxlkegxxqtnkrvprgukirwzi"
+    model_name: "Pro/deepseek-ai/DeepSeek-V3.2"
+    support_extra_body: false
+    is_vlm: false
+    is_slm: false
+    need_cert: false
+    is_thinking_model: true
+    support_tools: true
+
+default_settings:
+  temperature: 0
+  streaming_output: false
+  default_qps_limit: 100
+  default_para_limit: 100
+  cache_size_limit: 1073741824
