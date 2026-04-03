@@ -1,6 +1,6 @@
 {
   "gold": "data\\annotations\\test_label.jsonl",
-  "pred": "data\\annotations\\deepseek_pred.jsonl",
+  "pred": "data\\finetuned\\deepseek_pred.jsonl",
   "aligned_pairs": 100,
   "missing_pred": 0,
   "id_key": "job_id",

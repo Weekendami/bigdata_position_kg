@@ -6,6 +6,7 @@ __pycache__/
 *.pyd
 .uv-cache/
 .uv-python/
+.cache/
 
 # Tool caches
 .mypy_cache/
